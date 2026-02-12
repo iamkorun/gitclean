@@ -63,7 +63,15 @@ func RenderStatusBar(v *gui.View, state *AppState) {
 		fmt.Fprintln(v, "")
 	}
 
-	// Line 3: Keybinding hints
+	// Line 3: Filter indicator
+	if state.HasActiveFilter() {
+		fmt.Fprintf(v, "  %s %s  %s\n",
+			Colored(Theme.Yellow, "filter:"),
+			Colored(Theme.FgBright, fmt.Sprintf("/%s/", state.SearchQuery)),
+			Colored(Theme.FgDim, "(Esc to clear)"))
+	}
+
+	// Line 4: Keybinding hints
 	hints := []struct {
 		key  string
 		desc string
@@ -73,6 +81,7 @@ func RenderStatusBar(v *gui.View, state *AppState) {
 		{"a", "all"},
 		{"n", "none"},
 		{"/", "search"},
+		{"Esc", "clear"},
 		{"m", "mode"},
 		{"s", "stash"},
 		{"d", "dry-run"},

@@ -67,6 +67,7 @@ func SetKeybindings(g *gui.Gui, state *AppState) error {
 
 		// Search
 		{viewBranchList, '/', gui.ModNone, enterSearch(state)},
+		{viewBranchList, gui.KeyEsc, gui.ModNone, clearFilter(state)},
 
 		// Actions
 		{viewBranchList, 'd', gui.ModNone, toggleDryRun(state)},
@@ -391,24 +392,28 @@ func executeDelete(state *AppState) func(*gui.Gui, *gui.View) error {
 			}
 		}
 
-		// Remove deleted branches from the list
-		var remaining []gitpkg.Branch
-		for _, b := range state.Branches {
-			if !b.Selected {
-				remaining = append(remaining, b)
-			} else {
-				// Check if it failed to delete — keep it in the list
-				for _, e := range errors {
-					if fmt.Sprintf("%s:", b.Name) == e[:len(b.Name)+1] {
-						b.Selected = false
-						remaining = append(remaining, b)
-						break
-					}
+		// Build set of successfully deleted branch names
+		deletedSet := make(map[string]bool)
+		for _, b := range selected {
+			key := b.Name
+			if b.IsRemote {
+				key = b.Remote + "/" + key
+			}
+			failed := false
+			for _, e := range errors {
+				if fmt.Sprintf("%s:", b.Name) == e[:len(b.Name)+1] {
+					failed = true
+					break
 				}
 			}
+			if !failed {
+				deletedSet[key] = true
+			}
 		}
-		state.Branches = remaining
-		state.AllBranches = remaining
+
+		// Remove deleted branches from both filtered and full lists
+		state.Branches = filterOutDeleted(state.Branches, deletedSet)
+		state.AllBranches = filterOutDeleted(state.AllBranches, deletedSet)
 		state.InvalidateModeCache() // other mode lists are now stale
 
 		// Fix cursor position
@@ -429,6 +434,18 @@ func executeDelete(state *AppState) func(*gui.Gui, *gui.View) error {
 		}
 
 		g.SetCurrentView(viewBranchList)
+		return nil
+	}
+}
+
+func clearFilter(state *AppState) func(*gui.Gui, *gui.View) error {
+	return func(g *gui.Gui, v *gui.View) error {
+		if !state.HasActiveFilter() {
+			return nil
+		}
+		state.ClearFilter()
+		state.Message = "Filter cleared"
+		state.MessageIsOK = true
 		return nil
 	}
 }
@@ -576,6 +593,22 @@ func toggleStashMode(state *AppState) func(*gui.Gui, *gui.View) error {
 		state.MessageIsOK = true
 		return nil
 	}
+}
+
+func filterOutDeleted(branches []gitpkg.Branch, deleted map[string]bool) []gitpkg.Branch {
+	var kept []gitpkg.Branch
+	for _, b := range branches {
+		key := b.Name
+		if b.IsRemote {
+			key = b.Remote + "/" + key
+		}
+		if deleted[key] {
+			continue
+		}
+		b.Selected = false
+		kept = append(kept, b)
+	}
+	return kept
 }
 
 func executeStashDrop(state *AppState, g *gui.Gui) error {
