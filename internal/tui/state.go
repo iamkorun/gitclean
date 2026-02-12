@@ -328,6 +328,11 @@ func (s *AppState) ApplyFilter() {
 	s.ScrollOffset = 0
 }
 
+// HasActiveFilter returns true when a search filter is applied (not in search mode).
+func (s *AppState) HasActiveFilter() bool {
+	return !s.SearchMode && s.SearchQuery != ""
+}
+
 // ClearFilter restores the full list (branches or stashes).
 func (s *AppState) ClearFilter() {
 	s.SearchQuery = ""

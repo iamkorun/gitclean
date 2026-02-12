@@ -35,7 +35,10 @@ func LayoutManager(state *AppState) func(g *gui.Gui) error {
 		// 3-panel split: 35% branch list | 25% preview | 40% file changes
 		split1 := maxX * 35 / 100 // branch list ends
 		split2 := maxX * 60 / 100 // preview ends, file changes starts
-		statusH := 5               // status bar height
+		statusH := 5 // status bar height
+		if state.HasActiveFilter() {
+			statusH = 6
+		}
 		searchH := 0               // search bar height
 
 		// Search bar (above branch list)
@@ -85,6 +88,9 @@ func LayoutManager(state *AppState) func(g *gui.Gui) error {
 				modeLabel = "Unmerged"
 			}
 			branchTitle = fmt.Sprintf("%s Branches [%d/%d]", modeLabel, state.Cursor+1, len(state.Branches))
+		}
+		if state.HasActiveFilter() {
+			branchTitle += fmt.Sprintf(" ~ /%s/", state.SearchQuery)
 		}
 
 		// Branch list (left panel — 35%)
@@ -175,7 +181,7 @@ func LayoutManager(state *AppState) func(g *gui.Gui) error {
 }
 
 func renderHelpOverlay(g *gui.Gui, maxX, maxY int) {
-	w, h := 50, 20
+	w, h := 50, 21
 	x0, y0 := (maxX-w)/2, (maxY-h)/2
 
 	v, err := g.SetView(viewHelp, x0, y0, x0+w, y0+h, 0)
@@ -197,6 +203,7 @@ func renderHelpOverlay(g *gui.Gui, maxX, maxY int) {
 		{"a", "Select all branches"},
 		{"n", "Deselect all branches"},
 		{"/", "Search / filter branches"},
+		{"Esc", "Clear active filter"},
 		{"m", "Toggle merged/unmerged"},
 		{"s", "Toggle stash mode"},
 		{"Tab", "Switch panel focus"},

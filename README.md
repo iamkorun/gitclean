@@ -1,6 +1,8 @@
 # gitclean
 
-Interactive TUI for cleaning up stale Git branches. Scan merged (and unmerged) branches, preview changes, select what to delete, and undo mistakes — all from your terminal.
+Interactive TUI for cleaning up stale **local** Git branches. Scan merged (and unmerged) local branches, preview changes, select what to delete, and undo mistakes — all from your terminal.
+
+> **Note:** gitclean only operates on local branches. It never touches remote branches or pushes changes to any remote.
 
 ![Go](https://img.shields.io/badge/Go-1.25+-00ADD8?logo=go&logoColor=white)
 ![License](https://img.shields.io/github/license/iamkorun/gitclean)
@@ -15,7 +17,7 @@ Interactive TUI for cleaning up stale Git branches. Scan merged (and unmerged) b
 - **Merged & unmerged modes** — toggle with `m` to switch views
 - **Stash management** — toggle with `s` to browse and drop stashes
 - **Smart protection** — configurable protected branch patterns (exact + glob)
-- **Remote branch support** — delete tracking branches on origin
+- **Local-only** — works entirely on local branches, never touches remotes
 - **Search/filter** — fuzzy filter branches with `/`
 - **Dry-run mode** — preview what would be deleted before committing
 - **Undo support** — restore deleted branches with `u` or `gitclean undo`
@@ -90,6 +92,7 @@ gitclean version
 | `a` | Select all |
 | `n` | Deselect all |
 | `/` | Search / filter |
+| `Esc` | Clear active filter |
 | `m` | Toggle merged / unmerged |
 | `s` | Toggle stash mode |
 | `Tab` | Cycle panel focus |
@@ -117,7 +120,6 @@ protected:
   - "hotfix/*"
 
 settings:
-  include_remote: false
   min_age_days: 0
 ```
 
@@ -126,7 +128,6 @@ settings:
 | Key | Type | Default | Description |
 |-----|------|---------|-------------|
 | `protected` | `[]string` | `[main, master]` | Branch names or glob patterns to never delete |
-| `settings.include_remote` | `bool` | `false` | Also scan remote tracking branches |
 | `settings.min_age_days` | `int` | `0` | Only show branches older than N days |
 
 Protected branch lists from global and repo configs are merged (union).
@@ -134,7 +135,7 @@ Protected branch lists from global and repo configs are merged (union).
 ## How It Works
 
 1. Detects the default branch (`main`/`master`)
-2. Lists branches merged into the default branch
+2. Lists **local** branches merged into the default branch
 3. Filters out protected branches (exact match + glob patterns)
 4. Presents an interactive TUI for selection
 5. On confirm, deletes selected branches and saves history
