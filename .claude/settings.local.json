@@ -1,0 +1,28 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(git -C \"D:\\\\1App\\\\gitclean\" log --oneline -10)",
+      "Bash(git -C \"D:\\\\1App\\\\gitclean\" show --stat)",
+      "Bash(git -C \"D:\\\\1App\\\\gitclean\" status)",
+      "Bash(go mod init:*)",
+      "Bash(go mod tidy:*)",
+      "Bash(go build:*)",
+      "Bash(./gitclean.exe version:*)",
+      "Bash(./gitclean.exe:*)",
+      "Bash(go vet:*)",
+      "Bash(git checkout:*)",
+      "Bash(git commit:*)",
+      "Bash(git merge:*)",
+      "Bash(git stash:*)",
+      "Bash(grep:*)",
+      "Bash(go test:*)",
+      "mcp__ide__getDiagnostics",
+      "Bash(gh auth:*)",
+      "Bash(gh repo list:*)",
+      "Bash(gh repo rename:*)",
+      "Bash(gh repo create:*)",
+      "Bash(gh secret set:*)",
+      "Bash(git add:*)"
+    ]
+  }
+}

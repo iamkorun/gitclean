@@ -1,0 +1,13 @@
+# .gitclean.yml — repo-level config
+protected:
+  - main
+  - master
+  - develop
+  - "release/*"
+  - "hotfix/*"
+
+settings:
+  include_remote: true
+  base_branch: main
+  min_age_days: 0
+  auto_confirm: false
